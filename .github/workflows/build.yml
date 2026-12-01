@@ -73,9 +73,10 @@ jobs:
           import pathlib
           p = pathlib.Path('vendor/lineage/build/soong/Android.bp')
           t = p.read_text()
-          print('SEBELUM ADA:', '${PATH_OVERRIDE_SOONG}' in t)
-          p.write_text(t.replace('${PATH_OVERRIDE_SOONG}', ''))
-          print('SESUDAH ADA:', '${PATH_OVERRIDE_SOONG}' in p.read_text())
+          needle = '$${PATH_OVERRIDE_SOONG}'
+          print('SEBELUM ADA:', needle in t)
+          p.write_text(t.replace(needle, ''))
+          print('SESUDAH ADA:', needle in p.read_text())
           PYEOF
           echo "=== SESUDAH FIX ==="
           grep -rn "PATH_OVERRIDE_SOONG" vendor/lineage/build/soong/Android.bp || echo "UDAH HILANG, AMAN"
