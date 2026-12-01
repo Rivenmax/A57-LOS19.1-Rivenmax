@@ -10,7 +10,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Free disk GitHub
+      - name: Free disk 【entity-GitHub¦canonical_name=GitHub】
         uses: jlumbroso/free-disk-space@main
         with:
           tool-cache: false
@@ -85,11 +85,20 @@ jobs:
           PYEOF
           echo "=== SESUDAH FIX ==="
           grep -n "generated_kernel_includes" -A 5 vendor/lineage/build/soong/Android.bp
-          echo "=== CEK RAM SEBELUM BUILD ==="
+          echo "=== TAMBAH SWAP 8GB BIAR GA KENA OOM KILLER ==="
           free -h
           df -h
-          echo "=== BUILD J2 BIAR GA JEBOL RAM ==="
-          mka bacon -j2
+          sudo swapoff -a || true
+          sudo fallocate -l 8G /swapfile || sudo dd if=/dev/zero of=/swapfile bs=1M count=8192
+          sudo chmod 600 /swapfile
+          sudo mkswap /swapfile
+          sudo swapon /swapfile
+          echo "=== SESUDAH SWAP ==="
+          free -h
+          swapon --show
+          df -h
+          echo "=== BUILD J1 + SWAP BIAR GA JEBOL RAM ==="
+          mka bacon -j1
 
       - name: Upload hasil
         uses: actions/upload-artifact@v4
