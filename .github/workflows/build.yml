@@ -13,6 +13,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           path: manifest_Rivenmax
+          ref: lineage-22.1
       - name: Init Repo Lineage 22.1
         run: |
           mkdir -p ~/bin
@@ -21,7 +22,8 @@ jobs:
           export PATH=~/bin:$PATH
           mkdir -p lineage && cd lineage
           repo init -u https://github.com/LineageOS/android.git -b lineage-22.1 --git-lfs --depth=1
-          cp ../manifest_Rivenmax/local_manifests/A57.xml .repo/local_manifests/A57.xml || mkdir -p .repo/local_manifests && cp ../manifest_Rivenmax/local_manifests/A57.xml .repo/local_manifests/A57.xml
+          mkdir -p .repo/local_manifests
+          cp ../manifest_Rivenmax/local_manifests/A57.xml .repo/local_manifests/A57.xml
           repo sync -c --no-tags --no-clone-bundle -j$(nproc --all) --force-sync
       - name: Fix PATH_OVERRIDE_SOONG
         working-directory: lineage
@@ -44,7 +46,7 @@ jobs:
         working-directory: lineage
         run: |
           cd device/oppo/A57
-          cp lineage_A57.mk rivenmax_A57.mk || true
+          cp lineage_A57.mk rivenmax_A57.mk
           sed -i 's/PRODUCT_NAME := lineage_A57/PRODUCT_NAME := rivenmax_A57/g' rivenmax_A57.mk
           sed -i 's/PRODUCT_BRAND :=.*/PRODUCT_BRAND := Rivenmax/g' rivenmax_A57.mk
           sed -i 's/PRODUCT_MANUFACTURER :=.*/PRODUCT_MANUFACTURER := Rivenmax/g' rivenmax_A57.mk
@@ -57,9 +59,8 @@ jobs:
       - name: Fix Baterai 22.1
         working-directory: lineage
         run: |
-          echo "persist.vendor.camera.HAL3.enabled=0" >> device/oppo/A57/vendor.prop || true
-          echo "ro.vendor.qti.sys.fw.bg_apps_limit=16" >> device/oppo/A57/vendor.prop || true
-          echo "ro.rivenmax.version=Rivenmax-22.1-A57" >> device/oppo/A57/vendor.prop || true
+          echo "ro.vendor.qti.sys.fw.bg_apps_limit=16" >> device/oppo/A57/vendor.prop
+          echo "ro.rivenmax.version=Rivenmax-22.1-A57" >> device/oppo/A57/vendor.prop
           cat device/oppo/A57/vendor.prop
       - name: Build Rivenmax 22.1
         working-directory: lineage
