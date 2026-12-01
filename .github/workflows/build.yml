@@ -67,9 +67,11 @@ jobs:
           cd ~/Rivenmax
           source build/envsetup.sh
           lunch rivenmax_A57-userdebug
-          echo "=== FIX PATH_OVERRIDE ==="
-          export PATH_OVERRIDE_SOONG=""
-          sed -i 's/${PATH_OVERRIDE_SOONG}//g' vendor/lineage/build/soong/Android.bp
+          echo "=== FIX PATH_OVERRIDE_SOONG ==="
+          grep -rn "PATH_OVERRIDE_SOONG" vendor/lineage/build/soong/Android.bp
+          python3 -c "import pathlib; p=pathlib.Path('vendor/lineage/build/soong/Android.bp'); t=p.read_text(); p.write_text(t.replace('\${PATH_OVERRIDE_SOONG}', ''))"
+          echo "=== SESUDAH FIX ==="
+          grep -rn "PATH_OVERRIDE_SOONG" vendor/lineage/build/soong/Android.bp || echo "UDAH HILANG, AMAN"
           grep -n "generated_kernel_includes" -A 3 vendor/lineage/build/soong/Android.bp
           echo "=== BUILD ==="
           mka bacon -j4
