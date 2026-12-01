@@ -10,7 +10,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Free disk GitHub
+      - name: Free disk 【entity-GitHub¦canonical_name=GitHub】
         uses: jlumbroso/free-disk-space@main
         with:
           tool-cache: false
@@ -28,9 +28,10 @@ jobs:
 
       - name: Repo init
         run: |
-          git clone --depth 1 https://gerrit.googlesource.com/git-repo ~/repo-tool
-          chmod +x ~/repo-tool/repo
-          export PATH=~/repo-tool:$PATH
+          mkdir -p ~/bin
+          curl https://storage.googleapis.com/git-repo-downloads/repo > ~/bin/repo
+          chmod a+x ~/bin/repo
+          export PATH=~/bin:$PATH
           repo --version
           mkdir -p ~/Rivenmax
           cd ~/Rivenmax
