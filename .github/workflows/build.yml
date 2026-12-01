@@ -69,7 +69,14 @@ jobs:
           lunch rivenmax_A57-userdebug
           echo "=== FIX PATH_OVERRIDE_SOONG ==="
           grep -rn "PATH_OVERRIDE_SOONG" vendor/lineage/build/soong/Android.bp
-          python3 -c "import pathlib; p=pathlib.Path('vendor/lineage/build/soong/Android.bp'); t=p.read_text(); p.write_text(t.replace('\${PATH_OVERRIDE_SOONG}', ''))"
+          python3 << 'PYEOF'
+          import pathlib
+          p = pathlib.Path('vendor/lineage/build/soong/Android.bp')
+          t = p.read_text()
+          print('SEBELUM ADA:', '${PATH_OVERRIDE_SOONG}' in t)
+          p.write_text(t.replace('${PATH_OVERRIDE_SOONG}', ''))
+          print('SESUDAH ADA:', '${PATH_OVERRIDE_SOONG}' in p.read_text())
+          PYEOF
           echo "=== SESUDAH FIX ==="
           grep -rn "PATH_OVERRIDE_SOONG" vendor/lineage/build/soong/Android.bp || echo "UDAH HILANG, AMAN"
           grep -n "generated_kernel_includes" -A 3 vendor/lineage/build/soong/Android.bp
