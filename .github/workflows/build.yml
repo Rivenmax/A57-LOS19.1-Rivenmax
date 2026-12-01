@@ -10,7 +10,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Free disk 【entity-GitHub¦canonical_name=GitHub】
+      - name: Free disk GitHub
         uses: jlumbroso/free-disk-space@main
         with:
           tool-cache: false
@@ -85,8 +85,11 @@ jobs:
           PYEOF
           echo "=== SESUDAH FIX ==="
           grep -n "generated_kernel_includes" -A 5 vendor/lineage/build/soong/Android.bp
-          echo "=== BUILD ==="
-          mka bacon -j4
+          echo "=== CEK RAM SEBELUM BUILD ==="
+          free -h
+          df -h
+          echo "=== BUILD J2 BIAR GA JEBOL RAM ==="
+          mka bacon -j2
 
       - name: Upload hasil
         uses: actions/upload-artifact@v4
