@@ -67,28 +67,24 @@ jobs:
           cd ~/Rivenmax
           source build/envsetup.sh
           lunch rivenmax_A57-userdebug
-          echo "=== FIX PATH_OVERRIDE_SOONG ==="
-          grep -rn "PATH_OVERRIDE_SOONG" vendor/lineage/build/soong/Android.bp
+          echo "=== FIX generated_kernel_includes ==="
+          grep -n "generated_kernel_includes" -A 5 vendor/lineage/build/soong/Android.bp
           python3 << 'PYEOF'
-          import pathlib
+          import pathlib, re
           p = pathlib.Path('vendor/lineage/build/soong/Android.bp')
-          t = p.read_text()
-          dollar = chr(36)
-          needle_paren = dollar + '(PATH_OVERRIDE_SOONG)'
-          needle_brace = dollar + '{PATH_OVERRIDE_SOONG}'
-          print('SEBELUM PAREN ADA:', needle_paren in t)
-          print('SEBELUM BRACE ADA:', needle_brace in t)
-          print('ISI BARIS 24:', t.splitlines()[23] if len(t.splitlines()) > 23 else 'GA ADA BARIS 24')
-          t = t.replace(needle_paren, '').replace(needle_brace, '')
-          p.write_text(t)
-          t2 = p.read_text()
-          print('SESUDAH PAREN ADA:', needle_paren in t2)
-          print('SESUDAH BRACE ADA:', needle_brace in t2)
-          print('ISI BARIS 24 SESUDAH:', t2.splitlines()[23] if len(t2.splitlines()) > 23 else 'GA ADA BARIS 24')
+          lines = p.read_text().splitlines()
+          print('JUMLAH BARIS:', len(lines))
+          for i, line in enumerate(lines):
+              if 'cmd:' in line and 'KERNEL_MAKE_CMD' in line:
+                  print('KETEMU CMD DI BARIS:', i+1)
+                  print('SEBELUM:', line)
+                  lines[i] = '    cmd: "echo skip kernel headers",'
+                  print('SESUDAH:', lines[i])
+          p.write_text("\n".join(lines) + "\n")
+          print('SESUDAH FIX, MASIH ADA KERNEL_MAKE_CMD:', 'KERNEL_MAKE_CMD' in p.read_text())
           PYEOF
           echo "=== SESUDAH FIX ==="
-          grep -rn "PATH_OVERRIDE_SOONG" vendor/lineage/build/soong/Android.bp || echo "UDAH HILANG, AMAN"
-          grep -n "generated_kernel_includes" -A 3 vendor/lineage/build/soong/Android.bp
+          grep -n "generated_kernel_includes" -A 5 vendor/lineage/build/soong/Android.bp
           echo "=== BUILD ==="
           mka bacon -j4
 
