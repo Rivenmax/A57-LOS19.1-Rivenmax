@@ -74,12 +74,16 @@ jobs:
           p = pathlib.Path('vendor/lineage/build/soong/Android.bp')
           t = p.read_text()
           dollar = chr(36)
-          needle = dollar + '{PATH_OVERRIDE_SOONG}'
-          print('SEBELUM ADA:', needle in t)
+          needle_paren = dollar + '(PATH_OVERRIDE_SOONG)'
+          needle_brace = dollar + '{PATH_OVERRIDE_SOONG}'
+          print('SEBELUM PAREN ADA:', needle_paren in t)
+          print('SEBELUM BRACE ADA:', needle_brace in t)
           print('ISI BARIS 24:', t.splitlines()[23] if len(t.splitlines()) > 23 else 'GA ADA BARIS 24')
-          p.write_text(t.replace(needle, ''))
+          t = t.replace(needle_paren, '').replace(needle_brace, '')
+          p.write_text(t)
           t2 = p.read_text()
-          print('SESUDAH ADA:', needle in t2)
+          print('SESUDAH PAREN ADA:', needle_paren in t2)
+          print('SESUDAH BRACE ADA:', needle_brace in t2)
           print('ISI BARIS 24 SESUDAH:', t2.splitlines()[23] if len(t2.splitlines()) > 23 else 'GA ADA BARIS 24')
           PYEOF
           echo "=== SESUDAH FIX ==="
