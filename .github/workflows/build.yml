@@ -21,11 +21,12 @@ jobs:
           sudo rm -rf /usr/local/bin/pulumi
           sudo rm -rf /usr/share/miniconda
           sudo rm -rf /usr/share/az
+          sudo rm -rf /home/runner/.cache
           sudo docker image prune --all --force || true
           sudo docker container prune --force || true
           sudo apt-get clean || true
           sudo swapoff -a || true
-          echo "AFTER:"
+          echo "AFTER FREE:"
           df -h
       - name: Checkout Manifest Rivenmax
         uses: actions/checkout@v4
@@ -42,7 +43,24 @@ jobs:
           repo init -u https://github.com/LineageOS/android.git -b lineage-22.1 --git-lfs --depth=1
           mkdir -p .repo/local_manifests
           cp ../manifest_Rivenmax/local_manifests/A57.xml .repo/local_manifests/A57.xml
-          repo sync -c --no-tags --no-clone-bundle --optimized-fetch --prune -j4 --force-sync
+          repo sync -c --no-tags --no-clone-bundle --optimized-fetch --prune -j4 --force-sync --current-branch --no-clone-bundle
+          echo "AFTER SYNC:"
+          df -h
+      - name: Hapus Repo Biar Disk Lega
+        working-directory: lineage
+        run: |
+          echo "BEFORE CLEAN:"
+          df -h
+          du -sh .repo || true
+          rm -rf .repo
+          rm -rf device/google device/lge device/motorola device/oneplus device/【entity-samsung¦canonical_name=samsung】 device/sony device/【entity-xiaomi¦canonical_name=xiaomi】 device/zuk || true
+          rm -rf external/chromium-webview || true
+          rm -rf prebuilts/vndk/v32 || true
+          rm -rf prebuilts/vndk/v33 || true
+          rm -rf prebuilts/vndk/v34 || true
+          echo "AFTER CLEAN:"
+          df -h
+          ls -lh
       - name: Fix PATH_OVERRIDE_SOONG
         working-directory: lineage
         run: |
