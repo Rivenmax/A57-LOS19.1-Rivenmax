@@ -7,7 +7,25 @@ jobs:
     steps:
       - name: Free Disk Space
         run: |
-          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android
+          echo "BEFORE:"
+          df -h
+          sudo rm -rf /usr/share/dotnet
+          sudo rm -rf /opt/ghc
+          sudo rm -rf /opt/hostedtoolcache
+          sudo rm -rf /usr/local/share/boost
+          sudo rm -rf /usr/local/lib/android
+          sudo rm -rf /usr/share/swift
+          sudo rm -rf /usr/lib/jvm
+          sudo rm -rf /opt/az
+          sudo rm -rf /usr/local/bin/bicep
+          sudo rm -rf /usr/local/bin/pulumi
+          sudo rm -rf /usr/share/miniconda
+          sudo rm -rf /usr/share/az
+          sudo docker image prune --all --force || true
+          sudo docker container prune --force || true
+          sudo apt-get clean || true
+          sudo swapoff -a || true
+          echo "AFTER:"
           df -h
       - name: Checkout Manifest Rivenmax
         uses: actions/checkout@v4
@@ -24,7 +42,7 @@ jobs:
           repo init -u https://github.com/LineageOS/android.git -b lineage-22.1 --git-lfs --depth=1
           mkdir -p .repo/local_manifests
           cp ../manifest_Rivenmax/local_manifests/A57.xml .repo/local_manifests/A57.xml
-          repo sync -c --no-tags --no-clone-bundle -j$(nproc --all) --force-sync
+          repo sync -c --no-tags --no-clone-bundle --optimized-fetch --prune -j4 --force-sync
       - name: Fix PATH_OVERRIDE_SOONG
         working-directory: lineage
         run: |
@@ -42,7 +60,7 @@ jobs:
           echo "${{ secrets.MEDIA_PK8 }}" | base64 -d > vendor/keys/media.pk8
           echo "${{ secrets.MEDIA_X509 }}" | base64 -d > vendor/keys/media.x509.pem
           ls -lh vendor/keys/
-      - name: Rebrand To Rivenmax
+      - name: Rebrand To Rivenmax Full
         working-directory: lineage
         run: |
           cd device/oppo/A57
@@ -56,11 +74,14 @@ jobs:
           cat rivenmax_A57.mk
           cat AndroidProducts.mk
           cd ../../..
+          sed -i 's/LineageOS/RivenmaxOS/g' vendor/lineage/config/common.mk
+          sed -i 's/lineage/Rivenmax/g' vendor/lineage/config/version.mk
       - name: Fix Baterai 22.1
         working-directory: lineage
         run: |
           echo "ro.vendor.qti.sys.fw.bg_apps_limit=16" >> device/oppo/A57/vendor.prop
           echo "ro.rivenmax.version=Rivenmax-22.1-A57" >> device/oppo/A57/vendor.prop
+          echo "ro.lineage.version=Rivenmax-22.1-A57" >> device/oppo/A57/vendor.prop
           cat device/oppo/A57/vendor.prop
       - name: Build Rivenmax 22.1
         working-directory: lineage
