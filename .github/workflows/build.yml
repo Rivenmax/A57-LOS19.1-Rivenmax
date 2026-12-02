@@ -46,7 +46,7 @@ jobs:
           repo init -u https://github.com/LineageOS/android.git -b lineage-22.1 --git-lfs --depth=1 --partial-clone --clone-filter=blob:none
           mkdir -p .repo/local_manifests
           cp ../manifest_Rivenmax/local_manifests/A57.xml .repo/local_manifests/A57.xml
-          repo sync -c --no-tags --no-clone-bundle --optimized-fetch --prune -j4 --force-sync --current-branch --no-clone-bundle --partial-clone --depth=1
+          repo sync -c --no-tags --no-clone-bundle --optimized-fetch --prune -j4 --force-sync --current-branch --depth=1
           echo "AFTER SYNC:"
           df -h
       - name: Hapus Repo Biar Disk Lega
@@ -93,12 +93,16 @@ jobs:
           cd ../../..
           sed -i 's/LineageOS/RivenmaxOS/g' vendor/lineage/config/common.mk
           sed -i 's/lineage/Rivenmax/g' vendor/lineage/config/version.mk
-      - name: Fix Baterai 22.1
+      - name: Fix Baterai 22.1 Classic ML
         working-directory: lineage
         run: |
-          echo "ro.vendor.qti.sys.fw.bg_apps_limit=16" >> device/oppo/A57/vendor.prop
-          echo "ro.rivenmax.version=Rivenmax-22.1-A57" >> device/oppo/A57/vendor.prop
-          echo "ro.lineage.version=Rivenmax-22.1-A57" >> device/oppo/A57/vendor.prop
+          echo "ro.vendor.qti.sys.fw.bg_apps_limit=12" >> device/oppo/A57/vendor.prop
+          echo "ro.rivenmax.version=Rivenmax-22.1-A57-Classic-ML" >> device/oppo/A57/vendor.prop
+          echo "ro.lineage.version=Rivenmax-22.1-A57-Classic-ML" >> device/oppo/A57/vendor.prop
+          echo "persist.sys.ambient_display=false" >> device/oppo/A57/vendor.prop
+          echo "debug.sf.disable_backpressure=1" >> device/oppo/A57/vendor.prop
+          echo "persist.vendor.qti.inputopts.enable=false" >> device/oppo/A57/vendor.prop
+          echo "ro.vendor.power.thermal=true" >> device/oppo/A57/vendor.prop
           cat device/oppo/A57/vendor.prop
       - name: Build Rivenmax 22.1
         working-directory: lineage
